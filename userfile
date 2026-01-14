@@ -1,0 +1,12 @@
+#!/bin/bash
+yum update -y
+yum install -y nginx php php-mysqlnd php-fpm
+systemctl start nginx php-fpm
+systemctl enable nginx php-fpm
+cat <<EOF > /usr/share/nginx/html/index.php
+<?php
+\$conn = new mysqli('$${rds_endpoint}', 'admin', 'SecurePass123!', 'mysql');
+if (\$conn->connect_error) die("Connection failed: " . \$conn->connect_error);
+echo "Connected to DB successfully! ASG Instance ready.";
+?>
+EOF
